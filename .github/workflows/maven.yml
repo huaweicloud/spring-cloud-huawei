@@ -36,13 +36,13 @@ jobs:
           UP=servicecomb/service-center:latest
           docker pull --quiet "$UP"
           echo "=== UPSTREAM: raw entrypoint (no override) ==="
-          UID=$(docker run -d -p 30100:30100 "$UP")
+          CID=$(docker run -d -p 30100:30100 "$UP")
           sleep 12
-          UPSTATE=$(docker inspect --format='Running={{.State.Running}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}' "$UID" 2>/dev/null || echo "GONE")
+          UPSTATE=$(docker inspect --format='Running={{.State.Running}} ExitCode={{.State.ExitCode}} Error={{.State.Error}}' "$CID" 2>/dev/null || echo "GONE")
           echo "upstream state: $UPSTATE"
           echo "=== UPSTREAM: logs (tail 40) ==="
-          docker logs --tail 40 "$UID" 2>&1 || true
-          docker rm -f "$UID" >/dev/null 2>&1 || true
+          docker logs --tail 40 "$CID" 2>&1 || true
+          docker rm -f "$CID" >/dev/null 2>&1 || true
           echo "=== UPSTREAM: file permissions in /opt/service-center ==="
           docker run --rm --entrypoint /bin/sh "$UP" -c 'ls -la /opt/service-center/ 2>&1; echo "--- head of start.sh (od) ---"; head -1 /opt/service-center/start.sh 2>/dev/null | od -c 2>/dev/null | head -4; echo "--- CRLF check ---"; grep -lU $'\r' /opt/service-center/start.sh 2>/dev/null && echo "start.sh HAS CRLF" || echo "start.sh is LF (or missing)"'
       - name: Build derived service-center-fixed image
